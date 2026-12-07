@@ -1,5 +1,5 @@
 /*
- * Release v1.0.1 -VietSchoolTool
+ * Release v1.0.0 -VietSchoolTool
  */
 (async function () { 
 'use strict';
