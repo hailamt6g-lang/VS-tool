@@ -583,7 +583,7 @@ await new Promise(r => setTimeout(r, 5000));
     input.ja-hb{width:76px;background:var(--panel);border:1px solid var(--line);color:var(--tx);border-radius:9px;padding:5px 4px;font-size:11.5px;font-family:ui-monospace,Menlo,Consolas,monospace;text-align:center;outline:0;min-width:0}
     input.ja-hb:focus,.ja-row input.ja-nb:focus{border-color:var(--a1)}
     `;
-    const style = document.createElement('style'); style.textContent = css + cssExtra; document.head.appendChild(style);
+        const style = document.createElement('style'); style.textContent = css + cssExtra; document.head.appendChild(style);
 
     const root = document.createElement('div');
     root.id = 'ja-root';
