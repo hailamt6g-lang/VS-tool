@@ -583,8 +583,43 @@ await new Promise(r => setTimeout(r, 5000));
     input.ja-hb{width:76px;background:var(--panel);border:1px solid var(--line);color:var(--tx);border-radius:9px;padding:5px 4px;font-size:11.5px;font-family:ui-monospace,Menlo,Consolas,monospace;text-align:center;outline:0;min-width:0}
     input.ja-hb:focus,.ja-row input.ja-nb:focus{border-color:var(--a1)}
     `;
-        const style = document.createElement('style'); style.textContent = css + cssExtra; document.head.appendChild(style);
+    const cssLayout = `
+    /* ===== Bố cục mới: tab ngang ở trên, nội dung bên dưới ===== */
+    #ja-root #ja-main{flex-direction:column;gap:10px}
+    #ja-root #ja-tabs{flex-direction:row;align-self:stretch;width:100%;overflow-x:auto;overflow-y:hidden;max-height:none;gap:4px;padding:4px;border-radius:14px;scrollbar-width:thin}
+    #ja-root #ja-tabs::-webkit-scrollbar{height:4px}
+    #ja-root #ja-tabs::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--tx) 25%,transparent);border-radius:9px}
+    #ja-root #ja-tabs #ja-tgl{display:none}
+    #ja-root #ja-tabs .ja-tab{flex:0 0 auto;flex-direction:column;gap:3px;min-width:58px;padding:7px 10px !important;border-radius:10px;font-size:10.5px !important}
+    #ja-root #ja-tabs .ja-tab .ja-i{font-size:15px}
+    #ja-root #ja-tabs .ja-tab .tl,#ja-root.mob #ja-tabs .ja-tab .tl{display:block;font-size:10.5px;line-height:1.1}
+    #ja-root #ja-tabs .ja-tab.on{background:linear-gradient(var(--ang,135deg),var(--a1),var(--a2));color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--a1) 40%,transparent)}
 
+    /* ===== Thống kê gọn một hàng, thanh tiến độ mảnh ===== */
+    #ja-root #ja-stats{gap:6px}
+    #ja-root .ja-st{display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:6px;padding:6px 4px;border-radius:10px}
+    #ja-root .ja-st b{font-size:16px}
+    #ja-root .ja-st span{font-size:9.5px}
+    #ja-root #ja-bar{height:4px;margin-top:-4px}
+
+    /* ===== Thanh nút: nút chính to, các nút phụ gọn ===== */
+    #ja-root #ja-btns{gap:6px}
+    #ja-root #ja-btns .ja-btn.main{flex:1 1 auto}
+    #ja-root #ja-btns .ja-btn.ic{flex:0 0 34px;padding:9px 0;border-radius:10px}
+
+    /* ===== Thẻ phòng, ô nội dung, tiêu đề ===== */
+    #ja-root #ja-head{padding:10px 12px}
+    #ja-root .ja-view{border-radius:14px;padding:10px}
+    #ja-root .ja-room{border-radius:12px;padding:10px 12px;border-left:3px solid var(--a1)}
+    #ja-root .ja-room.pin{border-left-color:var(--warn)}
+    #ja-root .ja-room.ign{border-left-color:var(--mu)}
+    #ja-root .ja-log{padding:3px 0;border-bottom:1px dashed color-mix(in srgb,var(--line) 70%,transparent)}
+
+    /* ===== Cài đặt: chia vùng rõ hơn ===== */
+    #ja-root #ja-set .ja-row,#ja-root #ja-esp .ja-row{padding:9px 6px;border-radius:8px}
+    #ja-root #ja-set .ja-row:nth-child(even){background:color-mix(in srgb,var(--tx) 3%,transparent)}
+`;
+const style = document.createElement('style'); style.textContent = css + cssExtra + cssLayout; document.head.appendChild(style);
     const root = document.createElement('div');
     root.id = 'ja-root';
     root.innerHTML = `
