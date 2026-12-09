@@ -4,6 +4,47 @@
 (async function () { 
 'use strict';
 
+    // ================= KHÓA MẬT KHẨU =================
+    //crypto.subtle.digest('SHA-256', new TextEncoder().encode('Password')).then(b => console.log(Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('')))
+    const PW_HASH = '8c3a0ce566cf5ddbb56afc54b1c980b319fcff7807bcbbfcffb607f2cd1e1603';
+    const PW_MAX_TRY = 5;
+    const pwOk = await new Promise(resolve => {
+        if (!(window.crypto && crypto.subtle)) { alert('Trình duyệt / trang này không hỗ trợ xác thực mật khẩu (cần https).'); resolve(false); return; }
+        const sha = async s => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))).map(b => b.toString(16).padStart(2, '0')).join('');
+        const ov = document.createElement('div');
+        ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(8,9,18,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;font:14px/1.45 "Inter","Segoe UI",system-ui,sans-serif';
+        ov.innerHTML =
+            '<div style="width:min(92vw,340px);background:#171a2e;color:#e8eaf6;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:10px">' +
+            '<b style="font-size:16px">🔒 VietSchool Tool</b>' +
+            '<span style="color:#8b90ad;font-size:12.5px">Nhập mật khẩu để sử dụng tool.</span>' +
+            '<input id="ja-pw-i" type="password" autocomplete="off" placeholder="Mật khẩu" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:#e8eaf6;border-radius:10px;padding:10px 12px;font:inherit;outline:0;font-size:16px">' +
+            '<span id="ja-pw-e" style="color:#f87171;font-size:12px;min-height:16px"></span>' +
+            '<div style="display:flex;gap:8px">' +
+            '<button id="ja-pw-ok" style="flex:1;border:0;border-radius:10px;padding:10px;font:inherit;font-weight:600;color:#fff;cursor:pointer;background:linear-gradient(135deg,#7c5cff,#22d3ee)">Mở khóa</button>' +
+            '<button id="ja-pw-no" style="flex:1;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:10px;font:inherit;font-weight:600;color:#e8eaf6;cursor:pointer;background:rgba(255,255,255,.06)">Hủy</button>' +
+            '</div></div>';
+        document.body.appendChild(ov);
+        const inp = ov.querySelector('#ja-pw-i'), err = ov.querySelector('#ja-pw-e');
+        let tries = 0, busy = false;
+        const finish = v => { ov.remove(); resolve(v); };
+        const submit = async () => {
+            if (busy) return; busy = true;
+            const h = await sha(inp.value);
+            if (h === PW_HASH) { finish(true); return; }
+            tries++; inp.value = '';
+            if (tries >= PW_MAX_TRY) { finish(false); return; }
+            err.textContent = 'Sai mật khẩu (còn ' + (PW_MAX_TRY - tries) + ' lần thử).';
+            busy = false; inp.focus();
+        };
+        ov.querySelector('#ja-pw-ok').onclick = submit;
+        ov.querySelector('#ja-pw-no').onclick = () => finish(false);
+        ['keydown', 'keypress', 'keyup'].forEach(ev => ov.addEventListener(ev, e => e.stopPropagation()));
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); else if (e.key === 'Escape') finish(false); });
+        setTimeout(() => inp.focus(), 50);
+    });
+    if (!pwOk) { console.log('🔒 Chưa mở khóa - tool không được tải.'); return; }
+    // ================= HẾT KHÓA MẬT KHẨU =================
+
 console.log('⏳ Chờ 5 giây rồi load JoinAll...'); 
 await new Promise(r => setTimeout(r, 5000)); 
  console.log('✅ Bắt đầu load JoinAll.');
@@ -625,7 +666,7 @@ const style = document.createElement('style'); style.textContent = css + cssExtr
     root.innerHTML = `
       <div id="ja-head">
         <div id="ja-logo">${fa('cap')}</div>
-        <div id="ja-title"><b>VietSchool Tool</b><span><i id="ja-dot"></i><em id="ja-status" style="font-style:normal">Sẵn sàng</em></span></div>
+        <div id="ja-title"><b>VietSchool Tool - by Lam Tran & Tanh</b><span><i id="ja-dot"></i><em id="ja-status" style="font-style:normal">Sẵn sàng</em></span></div>
         <div id="ja-mini"><i id="ja-mdot"></i><span id="ja-mini-t">…</span></div>
         <button class="ja-ib" id="ja-pb" title="Bảng lệnh nhanh (Alt+K)">${fa('search')}</button>
         <button class="ja-ib" id="ja-full" title="Toàn màn hình">${fa('expand')}</button>
